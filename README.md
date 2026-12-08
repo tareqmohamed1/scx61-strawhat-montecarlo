@@ -24,8 +24,8 @@ of Computers and AI (BFCAI), Benha University, Fall 2026.
 | Member | GitHub handle |
 | --- | --- |
 | Tarek Mohamed Ramadan Hamed | tareqmohamed1 |
-| AbdulFattah AbdelHamid El Azali | TODO |
-| Magdy Sayed Ahmed Nawar | TODO |
+| AbdulFattah AbdelHamid El Azali | AbdelfatahElazaly |
+| Magdy Sayed Ahmed Nawar | magdynowar |
 | Mostafa Mahmoud Khalil El Gadawy | TODO |
 | AbdelRahman Sabahi Ahmed El Sayed | TODO |
 | Mohamed Saber Mohamed | TODO |
