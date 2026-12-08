@@ -18,7 +18,7 @@ and why.
 
 ## 2. Team
 
-**Team StrawHat** (قبعه القش ) — SCx61 Distributed Computing, Faculty
+**Team StrawHat** (قبعة القش) — SCx61 Distributed Computing, Faculty
 of Computers and AI (BFCAI), Benha University, Fall 2026.
 
 | Member | GitHub handle |
@@ -27,13 +27,12 @@ of Computers and AI (BFCAI), Benha University, Fall 2026.
 | AbdulFattah AbdelHamid El Azali | AbdelfatahElazaly |
 | Magdy Sayed Ahmed Nawar | magdynowar |
 | Mostafa Mahmoud Khalil El Gadawy | elgedawy55mg |
-| AbdelRahman Sabahi Ahmed El Sayed | TODO |
 | Mohamed Saber Mohamed | alicromezz135-sys |
+| Ahmed Mounir AbdelShafy Ahmed | AHMEDD2006 |
 
 > Tarek (team leader) creates the repo under his account
-> (`tareqmohamed1`). The other 5 members will send their GitHub
-> handles later; no handle in this README was invented. Who did
-> what is in [CONTRIBUTIONS.md](CONTRIBUTIONS.md).
+> (`tareqmohamed1`). Who did what is in
+> [CONTRIBUTIONS.md](CONTRIBUTIONS.md).
 
 ## 3. Demo
 
@@ -222,6 +221,5 @@ inside the image.
 ---
 
 > TODO (before 14/12/2026, 11:59 PM): demo video link (section 3),
-> the other 5 members' GitHub handles (section 2), `docs/slides.pdf`,
-> LinkedIn post link (due by 26/12/2026), fresh-clone test on another
-> laptop, tag `v1.0`.
+> `docs/slides.pdf`, LinkedIn post link (due by 26/12/2026),
+> fresh-clone test on another laptop, tag `v1.0`.
