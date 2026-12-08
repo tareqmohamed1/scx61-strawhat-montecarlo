@@ -18,7 +18,7 @@ and why.
 
 ## 2. Team
 
-**Team StrawHat** (strawhat) — SCx61 Distributed Computing, Faculty
+**Team StrawHat** (قبعه القش ) — SCx61 Distributed Computing, Faculty
 of Computers and AI (BFCAI), Benha University, Fall 2026.
 
 | Member | GitHub handle |
