@@ -1,6 +1,6 @@
 # Monte Carlo π with MPI — Team StrawHat
 
-**Monte Carlo estimation of π on a 3-node MPI Docker cluster — 1.44× faster on 2 workers at 20M samples (median of 3 runs), verified against a serial baseline.**
+**Monte Carlo estimation of π on a 3-node MPI Docker cluster — 2.06× faster on 4 workers at 20M samples (median of 3 runs), verified against a serial baseline.**
 
 Repo: `scx61-strawhat-montecarlo`
 
@@ -10,10 +10,11 @@ Repo: `scx61-strawhat-montecarlo`
 
 Monte Carlo estimation of π, first serially and then in parallel with
 MPI (mpi4py) on a 3-node Docker cluster — plus a 2D Monte Carlo
-integral as our extension. Best measured result so far: **1.44×
-speedup on 2 workers** (20,000,000 points, median of 3 runs). Scaling
-stops after 2 workers on the small test machine — see section 7 for
-the honest numbers and why.
+integral as our extension. Best measured result so far: **2.06×
+speedup on 4 workers** (20,000,000 points, median of 3 runs,
+measured on the real 3-node Docker cluster on 8 Dec 2026). Scaling
+flattens after 4 workers — see section 7 for the honest numbers
+and why.
 
 ## 2. Team
 
@@ -108,28 +109,28 @@ docker compose down
 ## 7. Results
 
 Benchmark: 20,000,000 points per run, 1 / 2 / 4 / 6 workers × 3
-repetitions each, **median** time reported. Full raw data:
-[benchmarks/results.csv](benchmarks/results.csv).
+repetitions each, **median** time reported. Measured on 8 Dec 2026
+on the team's real 3-node Docker cluster (6 CPUs total). Full raw
+data: [benchmarks/results.csv](benchmarks/results.csv).
 
 | Workers | Time (s) | π estimate | Error | Speedup | Efficiency |
 | --- | --- | --- | --- | --- | --- |
-| serial | 0.274 | 3.141756 | 0.000163 | 1.00× | 1.00 |
-| 1 | 0.242 | 3.141756 | 0.000163 | 1.13× | 1.13 |
-| 2 | 0.190 | 3.141596 | 0.000003 | **1.44×** | 0.72 |
-| 4 | 0.350 | 3.141815 | 0.000222 | 0.78× | 0.20 |
-| 6 | 0.462 | 3.141332 | 0.000260 | 0.59× | 0.10 |
+| serial | 0.418 | 3.141756 | 0.000163 | 1.00× | 1.00 |
+| 1 | 0.342 | 3.141756 | 0.000163 | 1.22× | 1.22 |
+| 2 | 0.244 | 3.141596 | 0.000003 | 1.71× | 0.86 |
+| 4 | 0.203 | 3.141815 | 0.000222 | **2.06×** | 0.51 |
+| 6 | 0.208 | 3.141332 | 0.000260 | 2.01× | 0.33 |
 
 ![Speedup vs workers](docs/speedup.png)
 
 **Why scaling stops (3 lines):** the π estimate stays correct at
 every worker count (error ≤ 0.0003), but the time stops falling
-after 2 workers. The test machine has only **1.5 shared CPUs**, so
-4–6 ranks fight over the same cores and MPI startup/communication
-overhead costs more than the extra ranks save. The 1-worker "1.13×"
-is measurement noise, not a real gain — it runs the same work as
-serial. On the team's real 6-CPU Docker cluster the scaling should
-look much better; the benchmark must be re-run there before the
-presentation and this table replaced.
+after 4 workers: 6 workers take 0.208 s vs 0.203 s for 4. With only
+6 CPUs and 20M points the work per rank gets small, so MPI startup
+and communication overhead eats the extra ranks' gain — efficiency
+falls from 0.86 (2 workers) to 0.33 (6 workers). The 1-worker
+"1.22×" is measurement noise, not a real gain — it runs the same
+work as serial.
 
 ## 8. Correctness
 
@@ -172,10 +173,10 @@ Verified: Ray 2.60.0 installed on all 3 nodes, cluster up with
 
 ## 10. Limitations and next steps
 
-- **These benchmark numbers are from a small test VM (1.5 shared
-  CPUs), not the real cluster.** Scaling stops at 2 workers there.
-  The benchmark must be re-run on the 6-CPU Docker cluster and
-  this table replaced before the presentation.
+- **These benchmark numbers are from the team's real 3-node Docker
+  cluster (6 CPUs), measured 8 Dec 2026.** Scaling flattens after
+  4 workers (6 workers ≈ 4 workers) because the work per rank gets
+  small and MPI overhead dominates — see section 7.
 - **Monte Carlo error shrinks slowly:** error ≈ `1/√N`, so 100×
   more points only buys 10× less error. 1M points gives error
   ~0.001; that is the method, not a bug.
@@ -188,9 +189,8 @@ Verified: Ray 2.60.0 installed on all 3 nodes, cluster up with
 - **No real dataset:** the points are generated, not downloaded —
   honest for this problem (there is no dataset to fetch), and
   `data/sample/` documents it.
-- Next steps: re-run the benchmark on the cluster, record the demo
-  video, write `docs/slides.pdf`, fresh-clone test on another
-  laptop, tag `v1.0`.
+- Next steps: record the demo video, write `docs/slides.pdf`,
+  fresh-clone test on another laptop, tag `v1.0`.
 
 ## 11. Tech stack with versions
 
