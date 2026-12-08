@@ -1,0 +1,7 @@
+Points: 10000
+Seed: 42
+Hits inside quarter circle: 7872
+Pi estimate: 3.148800
+Actual pi: 3.141593
+Absolute error: 0.007207
+Command: python3 src/serial/pi_serial.py --points 10000 --seed 42

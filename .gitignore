@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+env/
+*.egg-info/
+dist/
+build/
+
+# Secrets and local config — NEVER commit these
+.env
+*.key
+*.pem
+id_ed25519*
+*.npz
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# NOTE: benchmarks/results.csv is DELIBERATELY NOT ignored —
+# the guide requires the raw timings to be committed (evidence E3).
+# data/sample/ is also committed on purpose (tiny, < 5 MB).
+# Large datasets stay out of Git; data/download.sh fetches them.

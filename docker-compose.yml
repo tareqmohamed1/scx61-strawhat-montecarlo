@@ -1,0 +1,82 @@
+# SCx61 Capstone — Monte Carlo pi with MPI: 3-node cluster
+#
+# Adapted from the course cluster (SCx61 Week 2, lab/config/
+# compose.yaml). One command starts the whole cluster:
+#
+#     docker compose up -d --build
+#
+# The repo root is bind-mounted at /home/student/work on EVERY node,
+# so the code mpirun runs is the same file on all three containers.
+# A bind mount (not a named volume) was chosen so students can edit
+# files in their host editor and see changes immediately inside every
+# container — no `docker compose cp` round-trip needed.
+#
+# Differences from the course compose file:
+#   - Project/network renamed to scx61-strawhat-montecarlo / clusternet.
+#   - Build context is the repo root (.) instead of ../source_code.
+#   - The mounted directory is the repo itself (.) instead of
+#     ../work, because this repo IS the project folder.
+#   - node0's SSH port (2222) is kept so the host can reach it.
+
+name: scx61-strawhat-montecarlo
+
+services:
+  node0:
+    build:
+      context: .
+    hostname: node0
+    container_name: node0
+    networks:
+      - clusternet
+    healthcheck:
+      test: ["CMD-SHELL", "ssh-keyscan -T 1 -p 22 127.0.0.1 2>/dev/null | grep -q '^127.0.0.1 ssh-' || exit 1"]
+      interval: 20s
+      timeout: 2s
+      retries: 3
+      start_period: 5s
+    ports:
+      - "2222:22"
+    volumes:
+      - .:/home/student/work
+
+  node1:
+    build:
+      context: .
+    hostname: node1
+    container_name: node1
+    networks:
+      - clusternet
+    healthcheck:
+      test: ["CMD-SHELL", "ssh-keyscan -T 1 -p 22 127.0.0.1 2>/dev/null | grep -q '^127.0.0.1 ssh-' || exit 1"]
+      interval: 20s
+      timeout: 2s
+      retries: 3
+      start_period: 5s
+    depends_on:
+      node0:
+        condition: service_healthy
+    volumes:
+      - .:/home/student/work
+
+  node2:
+    build:
+      context: .
+    hostname: node2
+    container_name: node2
+    networks:
+      - clusternet
+    healthcheck:
+      test: ["CMD-SHELL", "ssh-keyscan -T 1 -p 22 127.0.0.1 2>/dev/null | grep -q '^127.0.0.1 ssh-' || exit 1"]
+      interval: 20s
+      timeout: 2s
+      retries: 3
+      start_period: 5s
+    depends_on:
+      node0:
+        condition: service_healthy
+    volumes:
+      - .:/home/student/work
+
+networks:
+  clusternet:
+    driver: bridge
