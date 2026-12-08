@@ -26,9 +26,9 @@ of Computers and AI (BFCAI), Benha University, Fall 2026.
 | Tarek Mohamed Ramadan Hamed | tareqmohamed1 |
 | AbdulFattah AbdelHamid El Azali | AbdelfatahElazaly |
 | Magdy Sayed Ahmed Nawar | magdynowar |
-| Mostafa Mahmoud Khalil El Gadawy | TODO |
+| Mostafa Mahmoud Khalil El Gadawy | elgedawy55mg |
 | AbdelRahman Sabahi Ahmed El Sayed | TODO |
-| Mohamed Saber Mohamed | TODO |
+| Mohamed Saber Mohamed | alicromezz135-sys |
 
 > Tarek (team leader) creates the repo under his account
 > (`tareqmohamed1`). The other 5 members will send their GitHub
