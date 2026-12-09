@@ -1,5 +1,5 @@
 """Monte Carlo estimation of pi with MPI (mpi4py).
-
+#Abdelfatah_Elazaly
 Rank 0 splits the N points across all ranks. Every rank generates its
 own share of random points (seed = base_seed + rank, so each rank gets a
 different random stream), counts how many of its points fall inside the
