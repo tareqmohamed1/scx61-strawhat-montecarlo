@@ -2,6 +2,9 @@
 # test machine (Python 3.12.3, Open MPI 4.1.6) on 8 Dec 2026.
 numpy==1.26.4
 mpi4py==4.1.2
+# Ray version of the same split-and-sum (src/distributed/pi_ray.py).
+# 2.60.0 is the version installed on the 3 course-cluster nodes.
+ray==2.60.0
 # Used only to draw docs/architecture.png and docs/speedup.png.
 matplotlib==3.6.3
 

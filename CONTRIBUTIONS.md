@@ -6,7 +6,7 @@ Benha University, Fall 2026.
 
 | # | Member | GitHub handle | Part owned | Share |
 | --- | --- | --- | --- | --- |
-| 1 | Tarek Mohamed Ramadan Hamed | tareqmohamed1 | Serial π (`src/serial/pi_serial.py`) + the math explanation | 17% |
+| 1 | Tarek Mohamed Ramadan Hamed | tareqmohamed1 | Serial π (`src/serial/pi_serial.py`) + the math explanation; Ray implementation (`src/distributed/pi_ray.py`); comparison website + API (`web/app.py`, `web/index.html`) | 17% |
 | 2 | AbdulFattah AbdelHamid El Azali | AbdelfatahElazaly | MPI π (`src/distributed/pi_mpi.py`): splitting the points, Reduce | 17% |
 | 3 | Magdy Sayed Ahmed Nawar | magdynowar | Benchmark (`benchmarks/benchmark.py`, `benchmarks/run_benchmarks.sh`): speedup table + CSV + analysis | 17% |
 | 4 | Mostafa Mahmoud Khalil El Gadawy | elgedawy55mg | 2D integral (`src/distributed/pi_integral.py`): serial + MPI | 17% |

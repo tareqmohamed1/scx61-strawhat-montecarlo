@@ -17,8 +17,12 @@
 #     the healthcheck's `pgrep`
 #
 # Differences from the course image:
-#   - No Ray (the capstone is MPI-only; the Week 5 Ray delta was
-#     dropped on purpose).
+#   - Ray 2.60.0 is pip-installed (see below): the project ships
+#     three implementations of the same Monte Carlo problems —
+#     serial, MPI and Ray — plus a small comparison website
+#     (web/app.py) that runs all three and tabulates the results.
+#     Ray runs in local mode on node0; MPI is the one that spans
+#     the three nodes.
 #   - The repo itself is bind-mounted at /home/student/work, so the
 #     code mpirun runs is the same file on every node.
 #
@@ -51,6 +55,12 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         sudo \
     && rm -rf /var/lib/apt/lists/* \
     && mkdir -p /var/run/sshd
+
+# Ray for the third implementation (src/distributed/pi_ray.py) and
+# the comparison website. Pinned to the version in
+# requirements.txt; installed into the image so a fresh clone gets
+# it without any manual step inside the containers.
+RUN pip install --break-system-packages --no-cache-dir ray==2.60.0
 
 # Non-root user all work happens as. Password login is disabled
 # everywhere (key-only SSH). Open MPI refuses to run as root without

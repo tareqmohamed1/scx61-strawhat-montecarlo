@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monte Carlo — Team StrawHat</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+    background: #e9edf1; color: #22303e; margin: 0; padding: 0 12px 30px;
+  }
+  header {
+    background: #1e3a5f; color: #fff; margin: 0 -12px 22px;
+    padding: 22px 16px 18px; text-align: center;
+    border-bottom: 4px solid #d97706;
+  }
+  header h1 { font-size: 24px; margin: 0 0 5px; }
+  header p { margin: 0; color: #c3d2e2; font-size: 14px; }
+  .card {
+    max-width: 780px; margin: 0 auto; background: #fff;
+    border: 1px solid #d5dce3; border-radius: 10px; padding: 22px;
+  }
+  .controls {
+    display: flex; flex-wrap: wrap; gap: 12px; align-items: end;
+    margin-bottom: 8px;
+  }
+  label { display: flex; flex-direction: column; gap: 5px;
+          font-size: 13px; color: #41576d; font-weight: 600; }
+  select, input {
+    font: inherit; padding: 8px 10px; border: 1px solid #b9c6d2;
+    border-radius: 6px; background: #fff; min-width: 155px;
+  }
+  select:focus, input:focus { outline: 2px solid #9dbfdd; }
+  button {
+    font: inherit; font-weight: 700; cursor: pointer;
+    background: #1e6fb8; color: #fff; border: 0; border-radius: 6px;
+    padding: 9px 26px;
+  }
+  button:hover { background: #1a62a3; }
+  button:disabled { background: #8fb3d9; cursor: wait; }
+  .formula {
+    background: #f4f7fa; border: 1px dashed #c3d2e2; border-radius: 6px;
+    padding: 8px 12px; font-size: 14px; color: #33475e; margin: 12px 0 18px;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  th, td { padding: 9px 10px; border-bottom: 1px solid #e2e8ee;
+           text-align: center; }
+  th { background: #1e3a5f; color: #fff; font-size: 13px; }
+  th:first-child { border-radius: 6px 0 0 0; }
+  th:last-child { border-radius: 0 6px 0 0; }
+  tbody tr:nth-child(even) td { background: #f7fafc; }
+  td.method { font-weight: 700; text-align: left; }
+  .dot { display: inline-block; width: 10px; height: 10px;
+         border-radius: 50%; margin-right: 7px; }
+  .dot.serial { background: #6b7a89; }
+  .dot.mpi { background: #1e6fb8; }
+  .dot.ray { background: #d97706; }
+  tr.fastest td { background: #e6f4ea !important; }
+  .badge {
+    background: #2e7d46; color: #fff; font-size: 11px; font-weight: 700;
+    border-radius: 10px; padding: 1px 8px; margin-left: 6px;
+  }
+  tr.failed td { color: #9aa7b4; }
+  .note { font-size: 12px; color: #b3541e; font-weight: 400; }
+  .exact { color: #5a6b7a; font-size: 14px; margin: 14px 0 0; }
+  .bars { margin-top: 20px; }
+  .bars h3 { font-size: 14px; color: #33475e; margin: 0 0 10px; }
+  .bar-row { display: flex; align-items: center; gap: 10px;
+             margin-bottom: 7px; font-size: 13px; }
+  .bar-name { width: 55px; font-weight: 700; text-align: right; }
+  .bar-track { flex: 1; background: #edf1f5; border-radius: 4px;
+               height: 18px; }
+  .bar-fill { height: 100%; border-radius: 4px; min-width: 3px; }
+  .bar-fill.serial { background: #6b7a89; }
+  .bar-fill.mpi { background: #1e6fb8; }
+  .bar-fill.ray { background: #d97706; }
+  .bar-val { width: 52px; color: #41576d; }
+  .error-box {
+    display: none; background: #fdeeee; color: #8c2b2b;
+    border: 1px solid #f2c4c4; border-radius: 6px;
+    padding: 10px 14px; margin-bottom: 14px; font-size: 14px;
+  }
+  footer { text-align: center; color: #7c8b99; font-size: 12.5px;
+           margin-top: 18px; line-height: 1.9; }
+  .num { font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Monte Carlo Project — Serial vs MPI vs Ray</h1>
+  <p>SCx61 Distributed Computing — Team StrawHat — 3-node cluster</p>
+</header>
+
+<div class="card">
+  <div class="error-box" id="errorBox"></div>
+
+  <div class="controls">
+    <label>Equation
+      <select id="equation">
+        <option value="pi">π — estimate pi</option>
+        <option value="integral">Double integral ∫∫(x²+y²)</option>
+      </select>
+    </label>
+    <label>Points
+      <input id="points" type="number" value="10000000"
+             min="1000" max="50000000" step="1000000">
+    </label>
+    <label>Workers
+      <input id="workers" type="number" value="4" min="1" max="6">
+    </label>
+    <button id="solveBtn" type="button">Solve &amp; Compare</button>
+  </div>
+
+  <div class="formula" id="formula"></div>
+
+  <table id="results" hidden>
+    <thead>
+      <tr>
+        <th>Method</th>
+        <th>Result</th>
+        <th>Error</th>
+        <th>Time (seconds)</th>
+        <th>Speedup (×)</th>
+      </tr>
+    </thead>
+    <tbody id="resultsBody"></tbody>
+  </table>
+
+  <div class="bars" id="bars" hidden>
+    <h3>Speedup comparison — longer bar means faster</h3>
+    <div id="barsBody"></div>
+  </div>
+
+  <p class="exact" id="exactLine" hidden></p>
+</div>
+
+<footer>
+  The same problem solved three ways: serial, MPI and Ray<br>
+  Tarek Mohamed · AbdulFattah El Azali · Magdy Nawar ·
+  Mostafa El Gadawy · Mohamed Saber · Ahmed Mounir
+</footer>
+
+<script>
+const METHOD_NAMES = { serial: "Serial", mpi: "MPI", ray: "Ray" };
+const EXACT = {
+  pi: "Exact value: π = 3.141593",
+  integral: "Exact value: integral = 0.666667"
+};
+const FORMULA = {
+  pi: "Idea: throw random points into a square. The fraction that " +
+      "lands inside the quarter circle, times 4, gives π.",
+  integral: "Idea: throw random points into the unit square " +
+            "[0,1]×[0,1]. The average of (x²+y²) over the points " +
+            "approximates the integral."
+};
+const btn = document.getElementById("solveBtn");
+const errorBox = document.getElementById("errorBox");
+const equationSelect = document.getElementById("equation");
+
+function showFormula() {
+  document.getElementById("formula").textContent =
+    FORMULA[equationSelect.value];
+}
+equationSelect.addEventListener("change", showFormula);
+showFormula();
+
+function fmt(value, digits) {
+  return value === null || value === undefined
+    ? "—"
+    : '<span class="num">' + Number(value).toFixed(digits) + "</span>";
+}
+
+async function solve() {
+  errorBox.style.display = "none";
+  btn.disabled = true;
+  btn.textContent = "Running…";
+  const payload = {
+    equation: equationSelect.value,
+    points: Number(document.getElementById("points").value),
+    workers: Number(document.getElementById("workers").value)
+  };
+  try {
+    const response = await fetch("/api/solve", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || response.status);
+    render(data);
+  } catch (err) {
+    errorBox.textContent = "Could not reach the server: " + err.message;
+    errorBox.style.display = "block";
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Solve & Compare";
+  }
+}
+
+function render(data) {
+  const times = data.results
+    .filter(r => r.seconds !== null)
+    .map(r => r.seconds);
+  const fastest = Math.min(...times);
+  const body = document.getElementById("resultsBody");
+  body.innerHTML = "";
+  for (const row of data.results) {
+    const tr = document.createElement("tr");
+    if (row.seconds === null) tr.className = "failed";
+    else if (row.seconds === fastest) tr.className = "fastest";
+    const badge = row.seconds !== null && row.seconds === fastest
+      ? '<span class="badge">Fastest</span>' : "";
+    const note = row.note
+      ? '<div class="note">' + row.note + "</div>" : "";
+    tr.innerHTML =
+      '<td class="method"><span class="dot ' + row.method + '"></span>' +
+        METHOD_NAMES[row.method] + badge + note + "</td>" +
+      "<td>" + fmt(row.estimate, 6) + "</td>" +
+      "<td>" + fmt(row.error, 6) + "</td>" +
+      "<td>" + fmt(row.seconds, 3) + "</td>" +
+      "<td>" + fmt(row.speedup, 2) + "</td>";
+    body.appendChild(tr);
+  }
+  document.getElementById("results").hidden = false;
+
+  // Draw the speedup bars under the table
+  const speedups = data.results
+    .filter(r => r.speedup !== null)
+    .map(r => r.speedup);
+  const maxSpeedup = Math.max(...speedups);
+  const barsBody = document.getElementById("barsBody");
+  barsBody.innerHTML = "";
+  for (const row of data.results) {
+    if (row.speedup === null) continue;
+    const width = Math.max(3, row.speedup / maxSpeedup * 100);
+    const div = document.createElement("div");
+    div.className = "bar-row";
+    div.innerHTML =
+      '<span class="bar-name">' + METHOD_NAMES[row.method] + "</span>" +
+      '<div class="bar-track"><div class="bar-fill ' + row.method +
+        '" style="width:' + width + '%"></div></div>' +
+      '<span class="bar-val num">' + row.speedup.toFixed(2) + "×</span>";
+    barsBody.appendChild(div);
+  }
+  document.getElementById("bars").hidden = speedups.length === 0;
+
+  const exact = document.getElementById("exactLine");
+  exact.textContent = EXACT[data.equation] +
+    " — points: " + data.points.toLocaleString("en-US") +
+    ", workers: " + data.workers;
+  exact.hidden = false;
+}
+
+btn.addEventListener("click", solve);
+</script>
+</body>
+</html>

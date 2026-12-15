@@ -44,7 +44,15 @@ The video will show: the problem in one sentence, `docker compose
 up` with all 3 nodes alive, the serial run then the MPI run with
 matching outputs, the benchmark table and speedup chart, and the
 failure from [docs/FAILURE_LOG.md](docs/FAILURE_LOG.md) and its fix.
-Terminal screenshots go in `docs/screenshots/`.
+
+The comparison website (`web/`) solving the 2D integral with all
+three methods on the cluster — serial, MPI and Ray side by side:
+
+![Comparison website — 2D integral, serial vs MPI vs Ray](docs/screenshots/website-integral.png)
+
+![Comparison website — pi, serial vs MPI vs Ray](docs/screenshots/website-pi.png)
+
+More screenshots are in `docs/screenshots/`.
 
 ## 4. The problem
 
@@ -63,10 +71,10 @@ No lab did this. The same Monte Carlo idea estimates a
 two-dimensional integral: `∫∫ (x² + y²) dx dy` over `[0,1]×[0,1]`
 (exact value `2/3 ≈ 0.6667`) by averaging `f(x, y) = x² + y²` over
 random points — serially and with MPI, in one program
-(`src/distributed/pi_integral.py`). Measured: **0.666433 serial**
-(error 0.000234) and **0.667004 with MPI on 4 processes** (error
-0.000337) at 1,000,000 points — both within 0.0004 of the exact
-value.
+(`src/distributed/pi_integral.py`), and with Ray
+(`src/distributed/pi_ray.py --equation integral`). Measured on the
+real 3-node cluster: **0.666808 with MPI on 6 processes** (error
+0.000141) at 10,000,000 points — within 0.0002 of the exact value.
 
 ## 5. Architecture
 
@@ -83,6 +91,14 @@ value.
 5. The serial version (`src/serial/pi_serial.py`) is the baseline:
    same input, same seed, one process — everything is compared
    against it.
+6. A third implementation uses Ray (`src/distributed/pi_ray.py`):
+   the same split-and-sum, expressed as Ray remote tasks instead of
+   MPI ranks, for both equations (π and the integral).
+7. A simple website (`web/app.py` + `web/index.html`, standard
+   library only) ties it together: pick the equation, points and
+   workers in the page, and `POST /api/solve` runs serial, MPI and
+   Ray and returns the three answers for a side-by-side comparison
+   (estimate, error, time, speedup).
 
 ## 6. Quick start
 
@@ -97,6 +113,19 @@ make bench      # benchmark: 1, 2, 4, 6 workers x 3 runs (median)
 make test       # correctness check: serial vs MPI, prints PASS / FAIL
 docker compose down
 ```
+
+The Ray version and the comparison website:
+
+```bash
+python3 src/distributed/pi_ray.py --points 10000000 --workers 4
+python3 src/distributed/pi_ray.py --equation integral --points 10000000 --workers 6
+python3 web/app.py   # then open http://localhost:8000
+```
+
+The website asks for the equation (π or the integral), the points
+and the workers, then shows the serial, MPI and Ray answers side by
+side. Run it inside node0 so the MPI row spreads across the 3
+nodes.
 
 > No Docker? The same scripts run on a plain machine:
 > `python3 src/serial/pi_serial.py`,
@@ -198,6 +227,7 @@ Verified: Ray 2.60.0 installed on all 3 nodes, cluster up with
 | Python | 3.12.3 (test VM) / 3.11 (Debian bookworm image) |
 | Open MPI (`mpiexec` / `mpirun`) | 4.1.6 (test VM) / 4.1.4 (apt in the image) |
 | mpi4py | 4.1.2 (test VM, pinned in `requirements.txt`) / 3.1.4 (apt in the image) |
+| Ray | 2.60.0 (installed on the 3 cluster nodes, pinned in `requirements.txt`) |
 | NumPy | 1.26.4 (test VM, pinned) / 1.24.2 (apt in the image) |
 | matplotlib (charts only) | 3.6.3 |
 | Docker + Docker Compose | cluster: 3 containers (node0/node1/node2), network `clusternet` |
