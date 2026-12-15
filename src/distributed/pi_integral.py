@@ -1,3 +1,4 @@
+# Mostafa Mahmoud Khalil El Gadawy — 2D integral
 """Estimate a 2D integral with Monte Carlo, serial or MPI.
 
 Integral:  I = ∫∫ (x^2 + y^2) dx dy  over [0, 1] x [0, 1].
