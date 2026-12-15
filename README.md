@@ -35,15 +35,11 @@ of Computers and AI (BFCAI), Benha University, Fall 2026.
 > [CONTRIBUTIONS.md](CONTRIBUTIONS.md).
 
 ## 3. Demo
-
-> TODO: demo video link (3–5 minutes, YouTube unlisted or Google
-> Drive with "anyone with the link") — to be recorded before
-> 14/12/2026 and added here.
-
-The video will show: the problem in one sentence, `docker compose
-up` with all 3 nodes alive, the serial run then the MPI run with
-matching outputs, the benchmark table and speedup chart, and the
-failure from [docs/FAILURE_LOG.md](docs/FAILURE_LOG.md) and its fix.
+The live demo runs on the team's 3-node Docker cluster: `docker compose up`
+with all 3 nodes alive, the serial run then the MPI run with matching
+outputs, the benchmark table and speedup chart, and the failure from
+`docs/FAILURE_LOG.md` and its fix. Screenshots of the comparison website
+are below as a fallback.
 
 The comparison website (`web/`) solving the 2D integral with all
 three methods on the cluster — serial, MPI and Ray side by side:
@@ -217,8 +213,9 @@ Verified: Ray 2.60.0 installed on all 3 nodes, cluster up with
 - **No real dataset:** the points are generated, not downloaded —
   honest for this problem (there is no dataset to fetch), and
   `data/sample/` documents it.
-- Next steps: record the demo video, write `docs/slides.pdf`,
-  fresh-clone test on another laptop, tag `v1.0`.
+- Next steps: fresh-clone test on another laptop, tag `v1.0`,
+  LinkedIn post by 26/12/2026. Presentation slides are in
+  `docs/slides.pdf`.
 
 ## 11. Tech stack with versions
 
@@ -252,6 +249,5 @@ inside the image.
 
 ---
 
-> TODO (before 14/12/2026, 11:59 PM): demo video link (section 3),
-> `docs/slides.pdf`, LinkedIn post link (due by 26/12/2026),
-> fresh-clone test on another laptop, tag `v1.0`.
+> Remaining: LinkedIn post link (due by 26/12/2026), fresh-clone test
+> on another laptop, tag `v1.0`. 
